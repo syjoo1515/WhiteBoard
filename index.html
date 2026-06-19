@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="팀원과 함께 사용하는 공유 협업 화이트보드 — 캘린더와 할 일 관리" />
+  <meta property="og:title" content="공유 협업 화이트보드" />
+  <meta property="og:description" content="팀원과 함께 사용하는 공유 협업 화이트보드" />
+  <meta property="og:type" content="website" />
+  <title>공유 협업 화이트보드</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <!-- ===== 인증 화면 ===== -->
+    <section id="auth-screen" role="main" aria-label="로그인 화면">
+      <div class="auth-card">
+        <h1 class="auth-title">공유 협업 화이트보드</h1>
+
+        <!-- 인증 탭 -->
+        <div class="tabs" role="tablist" aria-label="로그인 방식 선택">
+          <button class="tab-item active" role="tab" aria-selected="true" data-tab="login" aria-controls="tab-login">로그인</button>
+          <button class="tab-item" role="tab" aria-selected="false" data-tab="signup" aria-controls="tab-signup">회원가입</button>
+          <button class="tab-item" role="tab" aria-selected="false" data-tab="social" aria-controls="tab-social">소셜</button>
+        </div>
+
+        <!-- 이메일 로그인 -->
+        <div id="tab-login" class="tab-panel active" role="tabpanel">
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">이메일</label>
+              <input id="login-email" class="input" type="email" placeholder="이메일 입력" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label for="login-password">비밀번호</label>
+              <input id="login-password" class="input" type="password" placeholder="비밀번호 입력" autocomplete="current-password" required />
+            </div>
+            <p id="login-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary btn-block">로그인</button>
+          </form>
+        </div>
+
+        <!-- 회원가입 -->
+        <div id="tab-signup" class="tab-panel" role="tabpanel">
+          <form id="signup-form" novalidate>
+            <div class="form-group">
+              <label for="signup-email">이메일</label>
+              <input id="signup-email" class="input" type="email" placeholder="이메일 입력" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label for="signup-password">비밀번호</label>
+              <input id="signup-password" class="input" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" required />
+            </div>
+            <p id="signup-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <p id="signup-success" class="success-msg" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary btn-block">회원가입</button>
+          </form>
+        </div>
+
+        <!-- 소셜 로그인 -->
+        <div id="tab-social" class="tab-panel" role="tabpanel">
+          <p class="social-desc">소셜 계정으로 간편하게 로그인하세요</p>
+          <p id="social-error" class="error-msg" role="alert" aria-live="polite"></p>
+          <button id="github-login-btn" class="btn btn-github btn-block" aria-label="GitHub 계정으로 로그인">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            GitHub로 로그인
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 앱 화면 ===== -->
+    <section id="app-screen" class="hidden" role="main" aria-label="화이트보드 앱">
+
+      <!-- 헤더 -->
+      <header class="app-header" role="banner">
+        <div class="header-left">
+          <button id="sidebar-toggle" class="btn btn-icon" aria-label="사이드바 열기/닫기" aria-expanded="true">☰</button>
+          <span class="app-name">협업 화이트보드</span>
+        </div>
+        <div class="header-right">
+          <span id="user-email" class="user-email" aria-label="로그인 사용자"></span>
+          <button id="logout-btn" class="btn btn-outline" aria-label="로그아웃">로그아웃</button>
+        </div>
+      </header>
+
+      <div class="app-body">
+        <!-- 사이드바 -->
+        <aside id="sidebar" class="sidebar" role="complementary" aria-label="화이트보드 목록">
+          <div class="sidebar-section">
+            <h2 class="sidebar-title">내 화이트보드</h2>
+            <!-- 새 화이트보드 생성 폼 -->
+            <form id="create-wb-form" class="create-wb-form">
+              <input id="wb-name-input" class="input input-sm" type="text" placeholder="화이트보드 이름" maxlength="50" required aria-label="새 화이트보드 이름 입력" />
+              <button type="submit" class="btn btn-primary btn-sm" aria-label="화이트보드 생성">+ 생성</button>
+            </form>
+            <p id="wb-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <!-- 화이트보드 목록 -->
+            <ul id="whiteboard-list" class="whiteboard-list" role="list" aria-label="화이트보드 목록"></ul>
+          </div>
+
+          <!-- 팀원 관리 (매니저 전용) -->
+          <div id="team-panel" class="team-panel manager-only hidden" role="region" aria-label="팀원 관리">
+            <h2 class="sidebar-title">팀원 관리</h2>
+            <form id="add-member-form" class="add-member-form">
+              <input id="member-email-input" class="input input-sm" type="email" placeholder="팀원 이메일" required aria-label="팀원 이메일 입력" />
+              <button type="submit" class="btn btn-primary btn-sm" aria-label="팀원 등록">등록</button>
+            </form>
+            <p id="member-error" class="error-msg" role="alert" aria-live="polite"></p>
+            <ul id="member-list" class="member-list" role="list" aria-label="등록된 팀원 목록"></ul>
+          </div>
+        </aside>
+
+        <!-- 메인 콘텐츠 -->
+        <div class="main-content">
+          <!-- 화이트보드 미선택 상태 -->
+          <div id="no-whiteboard" class="empty-state">
+            <p>좌측에서 화이트보드를 선택하거나 새로 생성하세요.</p>
+          </div>
+
+          <!-- 화이트보드 콘텐츠 (선택 후 표시) -->
+          <div id="wb-content" class="hidden">
+            <div class="content-header">
+              <h2 id="wb-current-name" class="wb-name"></h2>
+              <!-- 메인 탭 -->
+              <div class="tabs" role="tablist" aria-label="기능 탭">
+                <button class="tab-item active" role="tab" aria-selected="true" data-maintab="calendar" aria-controls="calendar-section">📅 캘린더</button>
+                <button class="tab-item" role="tab" aria-selected="false" data-maintab="todos" aria-controls="todo-section">✅ 할 일</button>
+              </div>
+            </div>
+
+            <!-- 캘린더 섹션 -->
+            <section id="calendar-section" class="content-section" role="tabpanel" aria-label="캘린더">
+              <div class="calendar-header">
+                <button id="cal-prev" class="btn btn-icon" aria-label="이전 달">‹</button>
+                <h3 id="cal-title" class="cal-title"></h3>
+                <button id="cal-next" class="btn btn-icon" aria-label="다음 달">›</button>
+              </div>
+              <div class="calendar-weekdays" role="row" aria-label="요일">
+                <span role="columnheader">일</span>
+                <span role="columnheader">월</span>
+                <span role="columnheader">화</span>
+                <span role="columnheader">수</span>
+                <span role="columnheader">목</span>
+                <span role="columnheader">금</span>
+                <span role="columnheader">토</span>
+              </div>
+              <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="캘린더 날짜"></div>
+            </section>
+
+            <!-- 할 일 섹션 -->
+            <section id="todo-section" class="content-section hidden" role="tabpanel" aria-label="할 일 보드">
+              <div class="todo-header">
+                <form id="add-todo-form" class="add-todo-form">
+                  <input id="todo-title-input" class="input" type="text" placeholder="할 일 입력" maxlength="100" required aria-label="할 일 제목 입력" />
+                  <select id="todo-priority-select" class="select" aria-label="우선순위 선택">
+                    <option value="high">🔴 High</option>
+                    <option value="mid" selected>🟡 Mid</option>
+                    <option value="low">🟢 Low</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary" aria-label="할 일 추가">추가</button>
+                </form>
+                <p id="todo-error" class="error-msg" role="alert" aria-live="polite"></p>
+              </div>
+              <div class="todo-board" role="region" aria-label="우선순위 칸반 보드">
+                <div class="todo-col" data-priority="high" role="group" aria-label="High 우선순위">
+                  <div class="todo-col-header todo-col-high">🔴 High</div>
+                  <ul class="todo-list" id="todo-list-high" role="list"></ul>
+                </div>
+                <div class="todo-col" data-priority="mid" role="group" aria-label="Mid 우선순위">
+                  <div class="todo-col-header todo-col-mid">🟡 Mid</div>
+                  <ul class="todo-list" id="todo-list-mid" role="list"></ul>
+                </div>
+                <div class="todo-col" data-priority="low" role="group" aria-label="Low 우선순위">
+                  <div class="todo-col-header todo-col-low">🟢 Low</div>
+                  <ul class="todo-list" id="todo-list-low" role="list"></ul>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 일정 추가 모달 ===== -->
+  <div id="event-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="event-modal-title" class="modal-title">일정 추가</h3>
+        <button id="event-modal-close" class="btn btn-icon" aria-label="모달 닫기">✕</button>
+      </div>
+      <form id="event-form" class="modal-body">
+        <div class="form-group">
+          <label for="event-title">제목 <span aria-hidden="true">*</span></label>
+          <input id="event-title" class="input" type="text" placeholder="일정 제목" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="event-date">날짜 <span aria-hidden="true">*</span></label>
+          <input id="event-date" class="input" type="date" required />
+        </div>
+        <div class="form-group">
+          <label for="event-time">시간 (선택)</label>
+          <input id="event-time" class="input" type="time" />
+        </div>
+        <div class="form-group">
+          <label for="event-desc">설명 (선택)</label>
+          <textarea id="event-desc" class="input input-textarea" placeholder="일정 설명" rows="3" maxlength="500"></textarea>
+        </div>
+        <p id="event-error" class="error-msg" role="alert" aria-live="polite"></p>
+        <div class="modal-footer">
+          <button type="button" id="event-modal-cancel" class="btn btn-outline">취소</button>
+          <button type="submit" class="btn btn-primary">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 로딩 오버레이 -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-label="로딩 중">
+    <div class="spinner" aria-hidden="true"></div>
+  </div>
+
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- 앱 스크립트 (순서 중요 — file:// CORS 방지를 위해 type="module" 미사용) -->
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script src="team.js"></script>
+  <script src="calendar.js"></script>
+  <script src="todos.js"></script>
+  <script src="realtime.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
